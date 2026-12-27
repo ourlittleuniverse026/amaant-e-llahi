@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211a32">
+<title>Amaant-e-llahi ♡</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#211a32;color:#fff0f7;font-family:Georgia,serif;min-height:100vh}
+main{max-width:650px;margin:auto;padding:25px 18px}
+header{text-align:center;padding:35px 10px}
+.moon{font-size:38px;color:#e8c6e8}
+h1{font-size:36px;font-weight:normal;margin:12px 0}
+.subtitle{color:#d9b8d9;font-style:italic}
+.card{background:#302541;border:1px solid #604c69;border-radius:18px;padding:20px;margin:16px 0}
+input,textarea,select{width:100%;padding:13px;margin:8px 0;background:#211a32;color:white;border:1px solid #806b85;border-radius:10px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{background:#d9a9c7;color:#291c31;border:0;border-radius:12px;padding:13px 18px;font-weight:bold;margin:6px 3px;cursor:pointer}
+button.secondary{background:#594768;color:white}
+button.danger{background:#874d69;color:white}
+button:disabled{opacity:.5}
+.hidden{display:none}
+.memory{border-top:1px solid #66516f;padding:17px 0}
+.memory h3{color:#f5cde5;font-weight:normal}
+.memory img{width:100%;border-radius:12px;margin-top:10px}
+.memory video{width:100%;border-radius:12px;margin-top:10px}
+.small{font-size:12px;color:#cbb6cf}
+#status{color:#f5cde5;text-align:center;min-height:22px}
+footer{text-align:center;color:#cbb6cf;padding:30px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="moon">☾ ✦</div>
+<h1>Amaant-e-llahi</h1>
+<div class="subtitle">A little universe of us.</div>
+<p class="small">Every little memory, forever. ♡</p>
+</header>
+
+<section id="login" class="card">
+<h2>Welcome, my love ♡</h2>
+<p class="subtitle">This little place is just for us.</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="Your email address" required>
+<input id="password" type="password" placeholder="Your password" required>
+<button type="submit" style="width:100%">Enter our little world ♡</button>
+</form>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<h2 id="welcome">Welcome ♡</h2>
+<p class="subtitle" id="role"></p>
+<button class="secondary" id="logout">Log out</button>
+</div>
+
+<section id="admin" class="card hidden">
+<h2>Our memory journal ✦</h2>
+<form id="memoryForm">
+<input id="title" placeholder="Memory title" required>
+<select id="kind">
+<option value="letter">Love letter</option>
+<option value="chapter">Our story chapter</option>
+<option value="surprise">Surprise</option>
+<option value="photo">Photo</option>
+<option value="video">Video</option>
+</select>
+<textarea id="body" placeholder="Write something from your heart..."></textarea>
+<label class="small">Optional photo or video</label>
+<input id="media" type="file" accept="image/*,video/*">
+<label><input id="published" type="checkbox" checked style="width:auto"> Publish for her</label>
+<button type="submit">Save memory ♡</button>
+</form>
+<p class="small">Only your Admin account can publish memories.</p>
+</section>
+
+<div class="card">
+<h2>Our memories ♡</h2>
+<div id="memories">Loading memories...</div>
+</div>
+</section>
+
+<p id="status"></p>
+<footer>Made with love, just for you. ☾</footer>
+</main>
+
+<script>
+const SUPABASE_URL = "https://eoipyjvrstodwfbqpyzk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DEhTN1LKGY_M7Ha1Xyh6fw_j7uFdka1";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser = null;
+let currentRole = null;
+
+const $ = id => document.getElementById(id);
+function message(text){$("status").textContent=text;}
+
+async function start(){
+ const {data:{session}}=await db.auth.getSession();
+ if(session) await enterApp(session.user);
+}
+
+async function enterApp(user){
+ currentUser=user;
+ const {data:profile,error}=await db.from("profiles")
+ .select("display_name,role").eq("id",user.id).single();
+
+ if(error || !profile){
+  message("Your profile could not be loaded. Please contact the app owner.");
+  return;
+ }
+
+ currentRole=profile.role;
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("welcome").textContent="Welcome, "+profile.display_name+" ♡";
+ $("role").textContent=currentRole==="admin"?"Your private Admin space":"A little world made for you ♡";
+ $("admin").classList.toggle("hidden",currentRole!=="admin");
+ await loadMemories();
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ message("Opening your little world...");
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ if(error){message(error.message);return;}
+ await enterApp(data.user);
+});
+
+$("logout").onclick=async()=>{
+ await db.auth.signOut();
+ currentUser=null;
+ currentRole=null;
+ $("app").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ message("You have logged out.");
+};
+
+async function loadMemories(){
+ const box=$("memories");
+ box.textContent="Loading...";
+ let query=db.from("memories").select("*").order("created_at",{ascending:false});
+ if(currentRole!=="admin") query=query.eq("is_published",true);
+ const {data,error}=await query;
+ if(error){box.textContent="Could not load memories: "+error.message;return;}
+ box.innerHTML="";
+ if(!data.length){box.textContent="Our story is waiting for its first memory. ♡";return;}
+
+ for(const item of data){
+  const article=document.createElement("article");
+  article.className="memory";
+  const heading=document.createElement("h3");
+  heading.textContent=item.title;
+  const category=document.createElement("p");
+  category.className="small";
+  category.textContent=item.kind+" · "+(item.is_published?"Published":"Draft");
+  const content=document.createElement("p");
+  content.style.whiteSpace="pre-wrap";
+  content.textContent=item.body||"";
+  article.append(heading,category,content);
+
+  if(item.media_path){
+   const {data:file}=await db.storage.from("love-memories")
+    .createSignedUrl(item.media_path,3600);
+   if(file?.signedUrl){
+    const media=item.kind==="video"?
+     document.createElement("video"):document.createElement("img");
+    media.src=file.signedUrl;
+    if(media.tagName==="VIDEO")media.controls=true;
+    else media.alt=item.title;
+    article.append(media);
+   }
+  }
+
+  if(currentRole==="admin"){
+   const edit=document.createElement("button");
+   edit.className="secondary";
+   edit.textContent="Edit";
+   edit.onclick=()=>editMemory(item);
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="Delete";
+   del.onclick=()=>deleteMemory(item);
+   article.append(edit,del);
+  }
+  box.append(article);
+ }
+}
+
+async function editMemory(item){
+ const title=prompt("Edit title:",item.title);
+ if(title===null)return;
+ const body=prompt("Edit letter:",item.body||"");
+ if(body===null)return;
+ const {error}=await db.from("memories").update({
+  title,body,updated_at:new Date().toISOString()
+ }).eq("id",item.id);
+ message(error?error.message:"Memory updated ♡");
+ await loadMemories();
+}
+
+async function deleteMemory(item){
+ if(!confirm("Delete this memory permanently?"))return;
+ const {error}=await db.from("memories").delete().eq("id",item.id);
+ if(error){message(error.message);return;}
+ if(item.media_path){
+  await db.storage.from("love-memories").remove([item.media_path]);
+ }
+ message("Memory deleted.");
+ await loadMemories();
+}
+
+$("memoryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(currentRole!=="admin")return;
+ message("Saving your memory...");
+ let mediaPath=null;
+ const file=$("media").files[0];
+
+ if(file){
+  const path=currentUser.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error:uploadError}=await db.storage.from("love-memories").upload(path,file);
+  if(uploadError){message("Upload failed: "+uploadError.message);return;}
+  mediaPath=path;
+ }
+
+ const {error}=await db.from("memories").insert({
+  title:$("title").value.trim(),
+  body:$("body").value,
+  kind:$("kind").value,
+  media_path:mediaPath,
+  is_published:$("published").checked
+ });
+
+ if(error){message("Save failed: "+error.message);return;}
+ $("memoryForm").reset();
+ message("Your memory has been saved ♡");
+ await loadMemories();
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+ }
+});
+
+start();
+</script>
+</body>
+</html>
