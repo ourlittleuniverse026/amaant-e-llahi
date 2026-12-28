@@ -8,28 +8,44 @@
 <title>Amaant-e-llahi ♡</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--bg:#171321;--panel:#251d31;--panel2:#30243d;--pink:#edb9d6;--lav:#cbb5e5;--muted:#b9a9c6;--line:#594565}
 *{box-sizing:border-box}
-body{margin:0;background:#211a32;color:#fff0f7;font-family:Georgia,serif;min-height:100vh}
-main{max-width:650px;margin:auto;padding:25px 18px}
-header{text-align:center;padding:35px 10px}
-.moon{font-size:38px;color:#e8c6e8}
-h1{font-size:36px;font-weight:normal;margin:12px 0}
-.subtitle{color:#d9b8d9;font-style:italic}
-.card{background:#302541;border:1px solid #604c69;border-radius:18px;padding:20px;margin:16px 0}
-input,textarea,select{width:100%;padding:13px;margin:8px 0;background:#211a32;color:white;border:1px solid #806b85;border-radius:10px;font:inherit}
+body{margin:0;background:radial-gradient(ellipse at top,#382641 0%,var(--bg) 65%);color:#fff1f8;font-family:Georgia,serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:18px}
+header{text-align:center;padding:35px 10px 22px}
+.moon{font-size:38px;color:var(--pink)}
+h1{font-size:36px;font-weight:normal;margin:10px 0}
+h2{font-weight:normal;color:var(--pink)}
+h3{font-weight:normal;color:#f3cce3}
+.subtitle{color:#d5badc;font-style:italic}
+.small{font-size:12px;color:var(--muted)}
+.card{background:linear-gradient(145deg,#30243e,#241c30);border:1px solid var(--line);border-radius:20px;padding:20px;margin:15px 0;box-shadow:0 12px 35px #09061155}
+input,textarea,select{width:100%;padding:13px;margin:8px 0;background:#191425;color:white;border:1px solid #705a7b;border-radius:11px;font:inherit}
 textarea{min-height:110px;resize:vertical}
-button{background:#d9a9c7;color:#291c31;border:0;border-radius:12px;padding:13px 18px;font-weight:bold;margin:6px 3px;cursor:pointer}
+input[type=checkbox]{width:auto}
+button{background:var(--pink);color:#281b30;border:0;border-radius:12px;padding:12px 17px;font-weight:bold;margin:5px 3px;cursor:pointer;font-family:inherit}
 button.secondary{background:#594768;color:white}
 button.danger{background:#874d69;color:white}
 button:disabled{opacity:.5}
-.hidden{display:none}
-.memory{border-top:1px solid #66516f;padding:17px 0}
-.memory h3{color:#f5cde5;font-weight:normal}
-.memory img{width:100%;border-radius:12px;margin-top:10px}
-.memory video{width:100%;border-radius:12px;margin-top:10px}
-.small{font-size:12px;color:#cbb6cf}
-#status{color:#f5cde5;text-align:center;min-height:22px}
-footer{text-align:center;color:#cbb6cf;padding:30px;font-size:13px}
+.hidden{display:none!important}
+#status{text-align:center;color:var(--pink);min-height:25px}
+.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:15px 0}
+.nav button{background:#382b48;color:#f6d9eb;border:1px solid #6c5578;padding:15px 7px;font-size:14px}
+.nav button.active{background:var(--pink);color:#281b30}
+.section{display:none}
+.section.active{display:block;animation:appear .35s ease}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.memory,.item{border-top:1px solid #594565;padding:17px 0}
+.memory img,.memory video{width:100%;border-radius:13px;margin-top:10px}
+.content{white-space:pre-wrap;line-height:1.8;color:#f4e7f1}
+.book{background:linear-gradient(120deg,#f1d9e7,#e4c8df);color:#38253c;border-radius:8px 20px 20px 8px;padding:25px 20px;min-height:230px;box-shadow:inset 7px 0 12px #8b638555,0 12px 25px #08051066;transition:transform .3s}
+.book h2,.book h3{color:#573b5d}
+.book p{white-space:pre-wrap;line-height:1.9}
+.book-controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.book-controls button{background:#594768;color:white}
+.empty{text-align:center;color:var(--muted);padding:20px}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+@media(min-width:560px){.nav{grid-template-columns:repeat(5,1fr)}}
 </style>
 </head>
 <body>
@@ -37,13 +53,13 @@ footer{text-align:center;color:#cbb6cf;padding:30px;font-size:13px}
 <header>
 <div class="moon">☾ ✦</div>
 <h1>Amaant-e-llahi</h1>
-<div class="subtitle">A little universe of us.</div>
-<p class="small">Every little memory, forever. ♡</p>
+<div class="subtitle">A little universe made only for you.</div>
+<p class="small">A place for our stories, memories and dreams. ♡</p>
 </header>
 
 <section id="login" class="card">
 <h2>Welcome, my love ♡</h2>
-<p class="subtitle">This little place is just for us.</p>
+<p class="subtitle">This little universe is just for you.</p>
 <form id="loginForm">
 <input id="email" type="email" placeholder="Your email address" required>
 <input id="password" type="password" placeholder="Your password" required>
@@ -58,30 +74,116 @@ footer{text-align:center;color:#cbb6cf;padding:30px;font-size:13px}
 <button class="secondary" id="logout">Log out</button>
 </div>
 
-<section id="admin" class="card hidden">
-<h2>Our memory journal ✦</h2>
-<form id="memoryForm">
-<input id="title" placeholder="Memory title" required>
-<select id="kind">
-<option value="letter">Love letter</option>
-<option value="chapter">Our story chapter</option>
-<option value="surprise">Surprise</option>
-<option value="photo">Photo</option>
-<option value="video">Video</option>
-</select>
-<textarea id="body" placeholder="Write something from your heart..."></textarea>
-<label class="small">Optional photo or video</label>
-<input id="media" type="file" accept="image/*,video/*">
-<label><input id="published" type="checkbox" checked style="width:auto"> Publish for her</label>
-<button type="submit">Save memory ♡</button>
+<nav class="nav">
+<button class="active" data-section="novels">📖 Novels</button>
+<button data-section="memoriesSection">♡ Memories</button>
+<button data-section="surprises">✦ Surprises</button>
+<button data-section="tasks">To-do list</button>
+<button data-section="letters">💌 Letters</button>
+</nav>
+
+<section id="novels" class="section active">
+<div class="card">
+<h2>Our little library 📖</h2>
+<p class="subtitle">Every page holds a piece of a story.</p>
+<div id="novelList">Loading novels...</div>
+</div>
+<div id="reader" class="card hidden">
+<h2 id="readerTitle"></h2>
+<p class="small" id="chapterProgress"></p>
+<div class="book" id="bookPage">
+<h3 id="chapterTitle"></h3>
+<p id="chapterBody"></p>
+</div>
+<div class="book-controls">
+<button id="previousChapter">← Previous</button>
+<button id="nextChapter">Next →</button>
+</div>
+<button class="secondary" id="closeReader">Close book</button>
+</div>
+<div id="novelAdmin" class="card hidden">
+<h2>Create a novel ✍️</h2>
+<form id="novelForm">
+<input id="novelTitle" placeholder="Novel title" required>
+<textarea id="novelDescription" placeholder="A little description of your novel"></textarea>
+<label><input id="novelPublished" type="checkbox" checked> Publish for her</label>
+<button type="submit">Create novel ♡</button>
 </form>
-<p class="small">Only your Admin account can publish memories.</p>
+<hr>
+<h3>Add a chapter</h3>
+<form id="chapterForm">
+<select id="chapterNovel" required><option value="">Choose a novel</option></select>
+<input id="chapterNumber" type="number" min="1" placeholder="Chapter number" required>
+<input id="newChapterTitle" placeholder="Chapter title" required>
+<textarea id="newChapterBody" placeholder="Write your chapter here..." required></textarea>
+<label><input id="chapterPublished" type="checkbox" checked> Publish chapter</label>
+<button type="submit">Save chapter ♡</button>
+</form>
+</div>
 </section>
 
+<section id="memoriesSection" class="section">
 <div class="card">
 <h2>Our memories ♡</h2>
+<p class="subtitle">Little moments that deserve forever.</p>
 <div id="memories">Loading memories...</div>
 </div>
+</section>
+
+<section id="surprises" class="section">
+<div class="card">
+<h2>A little surprise ✦</h2>
+<p class="subtitle">Some things are meant to be discovered.</p>
+<div id="surpriseList">Loading surprises...</div>
+</div>
+</section>
+
+<section id="tasks" class="section">
+<div class="card">
+<h2>Her little to-do list ♡</h2>
+<p class="subtitle">A little list made with love.</p>
+<div id="taskList">Loading tasks...</div>
+</div>
+<div id="taskAdmin" class="card hidden">
+<h2>Create a task ✍️</h2>
+<form id="taskForm">
+<input id="taskTitle" placeholder="Task title" required>
+<textarea id="taskDescription" placeholder="Task details (optional)"></textarea>
+<label class="small">Due date (optional)</label>
+<input id="taskDue" type="date">
+<label><input id="taskPublished" type="checkbox" checked> Show task to her</label>
+<button type="submit">Add task ♡</button>
+</form>
+</div>
+</section>
+
+<section id="letters" class="section">
+<div class="card">
+<h2>Letters for you 💌</h2>
+<p class="subtitle">Words that come straight from my heart.</p>
+<div id="letterList">Loading letters...</div>
+</div>
+</section>
+
+<section id="adminPanel" class="card hidden">
+<h2>Your private creator space ✦</h2>
+<p class="small">Only your admin account can add, edit or delete content.</p>
+<h3>Add a memory, letter or surprise</h3>
+<form id="memoryForm">
+<input id="memoryTitle" placeholder="Give it a title" required>
+<select id="memoryKind">
+<option value="photo">Memory / photo</option>
+<option value="video">Memory / video</option>
+<option value="letter">Love letter</option>
+<option value="surprise">Surprise / game idea</option>
+</select>
+<textarea id="memoryBody" placeholder="Write something from your heart..."></textarea>
+<label class="small">Optional photo or video</label>
+<input id="memoryMedia" type="file" accept="image/*,video/*">
+<label><input id="memoryPublished" type="checkbox" checked> Publish for her</label>
+<button type="submit">Save ♡</button>
+</form>
+</section>
 </section>
 
 <p id="status"></p>
@@ -91,168 +193,286 @@ footer{text-align:center;color:#cbb6cf;padding:30px;font-size:13px}
 <script>
 const SUPABASE_URL = "https://eoipyjvrstodwfbqpyzk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DEhTN1LKGY_M7Ha1Xyh6fw_j7uFdka1";
-
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser = null;
-let currentRole = null;
-
 const $ = id => document.getElementById(id);
-function message(text){$("status").textContent=text;}
+let currentUser=null,currentRole=null;
+let novels=[],currentChapters=[],chapterIndex=0,currentNovel=null;
+
+function message(t){$("status").textContent=t}
+function admin(){return currentRole==="admin"}
+function safe(tag,text,className){
+ const el=document.createElement(tag);
+ el.textContent=text||"";
+ if(className)el.className=className;
+ return el;
+}
+function showSection(id){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===id));
+}
+document.querySelectorAll(".nav button").forEach(b=>{
+ b.addEventListener("click",()=>showSection(b.dataset.section));
+});
 
 async function start(){
  const {data:{session}}=await db.auth.getSession();
- if(session) await enterApp(session.user);
+ if(session)await enterApp(session.user);
 }
-
 async function enterApp(user){
  currentUser=user;
  const {data:profile,error}=await db.from("profiles")
  .select("display_name,role").eq("id",user.id).single();
-
- if(error || !profile){
-  message("Your profile could not be loaded. Please contact the app owner.");
-  return;
- }
-
+ if(error||!profile){message("Your profile could not be loaded. Please contact the app owner.");return}
  currentRole=profile.role;
  $("login").classList.add("hidden");
  $("app").classList.remove("hidden");
  $("welcome").textContent="Welcome, "+profile.display_name+" ♡";
- $("role").textContent=currentRole==="admin"?"Your private Admin space":"A little world made for you ♡";
- $("admin").classList.toggle("hidden",currentRole!=="admin");
- await loadMemories();
+ $("role").textContent=admin()?"Your private Admin space":"A little world made for you ♡";
+ $("adminPanel").classList.toggle("hidden",!admin());
+ $("novelAdmin").classList.toggle("hidden",!admin());
+ $("taskAdmin").classList.toggle("hidden",!admin());
+ await Promise.all([loadNovels(),loadMemories(),loadTasks()]);
 }
-
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- message("Opening your little world...");
+ e.preventDefault();message("Opening your little world...");
  const {data,error}=await db.auth.signInWithPassword({
-  email:$("email").value.trim(),
-  password:$("password").value
+ email:$("email").value.trim(),password:$("password").value
  });
- if(error){message(error.message);return;}
+ if(error){message(error.message);return}
  await enterApp(data.user);
 });
-
 $("logout").onclick=async()=>{
- await db.auth.signOut();
- currentUser=null;
- currentRole=null;
- $("app").classList.add("hidden");
- $("login").classList.remove("hidden");
+ await db.auth.signOut();currentUser=null;currentRole=null;
+ $("app").classList.add("hidden");$("login").classList.remove("hidden");
  message("You have logged out.");
 };
+db.auth.onAuthStateChange((event)=>{
+ if(event==="SIGNED_OUT"){
+ $("app").classList.add("hidden");$("login").classList.remove("hidden");
+ }
+});
 
-async function loadMemories(){
- const box=$("memories");
- box.textContent="Loading...";
- let query=db.from("memories").select("*").order("created_at",{ascending:false});
- if(currentRole!=="admin") query=query.eq("is_published",true);
- const {data,error}=await query;
- if(error){box.textContent="Could not load memories: "+error.message;return;}
+async function loadNovels(){
+ const box=$("novelList");box.textContent="Loading...";
+ let q=db.from("novels").select("*").order("created_at",{ascending:false});
+ if(!admin())q=q.eq("is_published",true);
+ const {data,error}=await q;
+ if(error){box.textContent="Could not load novels: "+error.message;return}
+ novels=data||[];
  box.innerHTML="";
- if(!data.length){box.textContent="Our story is waiting for its first memory. ♡";return;}
-
- for(const item of data){
-  const article=document.createElement("article");
-  article.className="memory";
-  const heading=document.createElement("h3");
-  heading.textContent=item.title;
-  const category=document.createElement("p");
-  category.className="small";
-  category.textContent=item.kind+" · "+(item.is_published?"Published":"Draft");
-  const content=document.createElement("p");
-  content.style.whiteSpace="pre-wrap";
-  content.textContent=item.body||"";
-  article.append(heading,category,content);
-
-  if(item.media_path){
-   const {data:file}=await db.storage.from("love-memories")
-    .createSignedUrl(item.media_path,3600);
-   if(file?.signedUrl){
-    const media=item.kind==="video"?
-     document.createElement("video"):document.createElement("img");
-    media.src=file.signedUrl;
-    if(media.tagName==="VIDEO")media.controls=true;
-    else media.alt=item.title;
-    article.append(media);
-   }
+ $("chapterNovel").innerHTML='<option value="">Choose a novel</option>';
+ if(!novels.length){box.append(safe("p","No novels have been added yet. ♡","empty"));return}
+ for(const n of novels){
+  const card=safe("div","", "item");
+  card.append(safe("h3",n.title),safe("p",n.description||"","small"));
+  if(admin())card.append(safe("p",n.is_published?"Published":"Draft","small"));
+  const open=safe("button","Open book");
+  open.onclick=()=>openNovel(n);
+  card.append(open);
+  if(admin()){
+   const toggle=safe("button",n.is_published?"Unpublish":"Publish","secondary");
+   toggle.onclick=()=>updateNovel(n,{is_published:!n.is_published});
+   const del=safe("button","Delete novel","danger");
+   del.onclick=()=>deleteNovel(n);
+   card.append(toggle,del);
+   $("chapterNovel").append(new Option(n.title,n.id));
   }
-
-  if(currentRole==="admin"){
-   const edit=document.createElement("button");
-   edit.className="secondary";
-   edit.textContent="Edit";
-   edit.onclick=()=>editMemory(item);
-   const del=document.createElement("button");
-   del.className="danger";
-   del.textContent="Delete";
-   del.onclick=()=>deleteMemory(item);
-   article.append(edit,del);
-  }
-  box.append(article);
+  box.append(card);
  }
 }
+async function updateNovel(n,changes){
+ const {error}=await db.from("novels").update(changes).eq("id",n.id);
+ message(error?error.message:"Novel updated ♡");await loadNovels();
+}
+async function deleteNovel(n){
+ if(!confirm("Delete this novel and its chapters?"))return;
+ const {error}=await db.from("novels").delete().eq("id",n.id);
+ if(error){message(error.message);return}
+ message("Novel deleted.");$("reader").classList.add("hidden");await loadNovels();
+}
+$("novelForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!admin())return;
+ const {error}=await db.from("novels").insert({
+ title:$("novelTitle").value.trim(),
+ description:$("novelDescription").value.trim(),
+ is_published:$("novelPublished").checked
+ });
+ if(error){message(error.message);return}
+ e.target.reset();$("novelPublished").checked=true;
+ message("Your novel has been created ♡");await loadNovels();
+});
+$("chapterForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!admin())return;
+ const {error}=await db.from("novel_chapters").insert({
+ novel_id:$("chapterNovel").value,
+ chapter_number:Number($("chapterNumber").value),
+ title:$("newChapterTitle").value.trim(),
+ body:$("newChapterBody").value,
+ is_published:$("chapterPublished").checked
+ });
+ if(error){message(error.message);return}
+ e.target.reset();$("chapterPublished").checked=true;
+ message("Chapter saved ♡");
+ if(currentNovel)await openNovel(currentNovel);
+});
+async function openNovel(n){
+ currentNovel=n;chapterIndex=0;
+ $("reader").classList.remove("hidden");
+ $("readerTitle").textContent=n.title;
+ const {data,error}=await db.from("novel_chapters").select("*")
+ .eq("novel_id",n.id).order("chapter_number",{ascending:true});
+ if(error){message(error.message);return}
+ currentChapters=data||[];
+ if(!admin())currentChapters=currentChapters.filter(c=>c.is_published);
+ if(!currentChapters.length){
+  $("chapterTitle").textContent="The story is waiting...";
+  $("chapterBody").textContent="No published chapters yet. ♡";
+  $("chapterProgress").textContent="";
+  return;
+ }
+ const saved=Number(localStorage.getItem("amaant-progress-"+n.id)||0);
+ chapterIndex=Math.min(saved,currentChapters.length-1);
+ renderChapter();
+ $("reader").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderChapter(){
+ const c=currentChapters[chapterIndex];if(!c)return;
+ const page=$("bookPage");
+ page.style.transform="rotateY(-5deg)";
+ setTimeout(()=>page.style.transform="rotateY(0deg)",180);
+ $("chapterTitle").textContent=c.title;
+ $("chapterBody").textContent=c.body;
+ $("chapterProgress").textContent="Chapter "+(chapterIndex+1)+" of "+currentChapters.length;
+ $("previousChapter").disabled=chapterIndex===0;
+ $("nextChapter").disabled=chapterIndex===currentChapters.length-1;
+ localStorage.setItem("amaant-progress-"+currentNovel.id,String(chapterIndex));
+}
+$("previousChapter").onclick=()=>{if(chapterIndex>0){chapterIndex--;renderChapter()}};
+$("nextChapter").onclick=()=>{if(chapterIndex<currentChapters.length-1){chapterIndex++;renderChapter()}};
+$("closeReader").onclick=()=>$("reader").classList.add("hidden");
 
+async function loadMemories(){
+ const box=$("memories");box.textContent="Loading...";
+ let q=db.from("memories").select("*").in("kind",["photo","video","chapter"])
+ .order("created_at",{ascending:false});
+ if(!admin())q=q.eq("is_published",true);
+ const {data,error}=await q;
+ if(error){box.textContent="Could not load memories: "+error.message;return}
+ box.innerHTML="";
+ if(!data?.length){box.append(safe("p","Our story is waiting for its first memory. ♡","empty"));return}
+ for(const item of data)await renderMemory(item,box);
+}
+async function renderMemory(item,box){
+ const article=safe("article","","memory");
+ article.append(safe("h3",item.title));
+ article.append(safe("p",item.is_published?"Our memory ♡":"Draft","small"));
+ if(item.body)article.append(safe("p",item.body,"content"));
+ if(item.media_path){
+  const {data:file}=await db.storage.from("love-memories").createSignedUrl(item.media_path,3600);
+  if(file?.signedUrl){
+   const media=item.kind==="video"?document.createElement("video"):document.createElement("img");
+   media.src=file.signedUrl;
+   if(item.kind==="video")media.controls=true;else media.alt=item.title;
+   article.append(media);
+  }
+ }
+ if(admin()){
+  const edit=safe("button","Edit","secondary");
+  edit.onclick=()=>editMemory(item);
+  const del=safe("button","Delete","danger");
+  del.onclick=()=>deleteMemory(item);
+  article.append(edit,del);
+ }
+ box.append(article);
+}
 async function editMemory(item){
- const title=prompt("Edit title:",item.title);
- if(title===null)return;
- const body=prompt("Edit letter:",item.body||"");
- if(body===null)return;
+ const title=prompt("Edit title:",item.title);if(title===null)return;
+ const body=prompt("Edit text:",item.body||"");if(body===null)return;
  const {error}=await db.from("memories").update({
-  title,body,updated_at:new Date().toISOString()
+ title:title.trim(),body,updated_at:new Date().toISOString()
  }).eq("id",item.id);
  message(error?error.message:"Memory updated ♡");
- await loadMemories();
+ await Promise.all([loadMemories(),loadLetters(),loadSurprises()]);
 }
-
 async function deleteMemory(item){
  if(!confirm("Delete this memory permanently?"))return;
  const {error}=await db.from("memories").delete().eq("id",item.id);
- if(error){message(error.message);return;}
- if(item.media_path){
-  await db.storage.from("love-memories").remove([item.media_path]);
- }
+ if(error){message(error.message);return}
+ if(item.media_path)await db.storage.from("love-memories").remove([item.media_path]);
  message("Memory deleted.");
- await loadMemories();
+ await Promise.all([loadMemories(),loadLetters(),loadSurprises()]);
 }
-
 $("memoryForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(currentRole!=="admin")return;
+ e.preventDefault();if(!admin())return;
  message("Saving your memory...");
- let mediaPath=null;
- const file=$("media").files[0];
-
+ let mediaPath=null;const file=$("memoryMedia").files[0];
  if(file){
   const path=currentUser.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const {error:uploadError}=await db.storage.from("love-memories").upload(path,file);
-  if(uploadError){message("Upload failed: "+uploadError.message);return;}
+  if(uploadError){message("Upload failed: "+uploadError.message);return}
   mediaPath=path;
  }
-
  const {error}=await db.from("memories").insert({
-  title:$("title").value.trim(),
-  body:$("body").value,
-  kind:$("kind").value,
-  media_path:mediaPath,
-  is_published:$("published").checked
+ title:$("memoryTitle").value.trim(),body:$("memoryBody").value,
+ kind:$("memoryKind").value,media_path:mediaPath,
+ is_published:$("memoryPublished").checked
  });
-
- if(error){message("Save failed: "+error.message);return;}
- $("memoryForm").reset();
- message("Your memory has been saved ♡");
- await loadMemories();
+ if(error){message("Save failed: "+error.message);return}
+ e.target.reset();$("memoryPublished").checked=true;
+ message("Saved with love ♡");
+ await Promise.all([loadMemories(),loadLetters(),loadSurprises()]);
 });
 
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  $("app").classList.add("hidden");
-  $("login").classList.remove("hidden");
+async function loadLetters(){
+ const box=$("letterList");box.textContent="Loading...";
+ let q=db.from("memories").select("*").eq("kind","letter").order("created_at",{ascending:false});
+ if(!admin())q=q.eq("is_published",true);
+ const {data,error}=await q;
+ if(error){box.textContent=error.message;return}
+ box.innerHTML="";
+ if(!data?.length){box.append(safe("p","No letters yet. Maybe one is waiting for you. ♡","empty"));return}
+ for(const item of data){
+  const card=safe("div","","item");
+  const title=safe("h3",item.title);
+  const body=safe("p",item.body||"","content");
+  card.append(title,body);
+  if(admin()){
+   const edit=safe("button","Edit","secondary");edit.onclick=()=>editMemory(item);
+   const del=safe("button","Delete","danger");del.onclick=()=>deleteMemory(item);
+   card.append(edit,del);
+  }
+  box.append(card);
  }
-});
+}
+async function loadSurprises(){
+ const box=$("surpriseList");box.textContent="Loading...";
+ let q=db.from("memories").select("*").eq("kind","surprise").order("created_at",{ascending:false});
+ if(!admin())q=q.eq("is_published",true);
+ const {data,error}=await q;
+ if(error){box.textContent=error.message;return}
+ box.innerHTML="";
+ if(!data?.length){box.append(safe("p","A surprise is waiting to be added. ✦","empty"));return}
+ for(const item of data){
+  const card=safe("div","","item");
+  const title=safe("h3",item.title);
+  const reveal=safe("button","Open your surprise ✦");
+  const content=safe("p",item.body||"","content");content.classList.add("hidden");
+  reveal.onclick=()=>{content.classList.toggle("hidden");reveal.textContent=content.classList.contains("hidden")?"Open your surprise ✦":"Hide surprise"};
+  card.append(title,reveal,content);
+  if(admin()){
+   const edit=safe("button","Edit","secondary");edit.onclick=()=>editMemory(item);
+   const del=safe("button","Delete","danger");del.onclick=()=>deleteMemory(item);
+   card.append(edit,del);
+  }
+  box.append(card);
+ }
+}
 
-start();
-</script>
-</body>
-</html>
+async function loadTasks(){
+ const box=$("taskList");box.textContent="Loading tasks...";
+ let q=db.from("tasks").select("*").order("created_at",{ascending:false});
+ if(!admin())q=q.eq("is_published",true);
+ const {data:tasks,error}=await q;
+ if(error){box.textContent="Could not load tasks: "+error.message;return}
+ const {data:reco
