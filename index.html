@@ -420,3 +420,698 @@ footer{text-align:center;color:var(--muted);padding:25px 5px;font-size:13px}
   </script>
 </body>
 </html>
+const SUPABASE_URL = "https://eoipyjvrstodwfbqpyzk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DEhTN1LKGY_M7Ha1Xyh6fw_j7uFdka1";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentProfile = null;
+let currentNovel = null;
+let currentChapters = [];
+let chapterIndex = 0;
+
+function status(message) {
+  $("status").textContent = message || "";
+}
+
+function isAdmin() {
+  return currentProfile?.role === "admin";
+}
+
+function escapeText(value) {
+  return String(value ?? "");
+}
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function showSection(id) {
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.toggle("active", section.id === id);
+  });
+
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.section === id);
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-section]").forEach(button => {
+  button.addEventListener("click", () => showSection(button.dataset.section));
+});
+
+document.querySelectorAll("[data-open]").forEach(button => {
+  button.addEventListener("click", () => showSection(button.dataset.open));
+});
+
+async function startApp(session) {
+  currentUser = session.user;
+
+  status("Opening your little universe...");
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error || !profile) {
+    status("Your profile could not be found. Please contact the admin.");
+    await db.auth.signOut();
+    return;
+  }
+
+  currentProfile = profile;
+
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("welcome").textContent =
+    "Welcome, " + (profile.display_name || "my love") + " ♡";
+
+  $("role").textContent = isAdmin()
+    ? "Your private creator space is ready. ✦"
+    : "This little universe belongs to you. ♡";
+
+  $("adminPanel").classList.toggle("hidden", !isAdmin());
+  $("novelAdmin").classList.toggle("hidden", !isAdmin());
+  $("taskAdmin").classList.toggle("hidden", !isAdmin());
+
+  showSection("home");
+
+  await Promise.all([
+    loadNovels(),
+    loadMemories(),
+    loadSurprises(),
+    loadLetters(),
+    loadTasks()
+  ]);
+
+  status("");
+}
+
+async function loadNovels() {
+  const list = $("novelList");
+  list.replaceChildren(element("p", "empty", "Loading novels..."));
+
+  let query = db.from("novels").select("*").order("created_at");
+
+  if (!isAdmin()) query = query.eq("is_published", true);
+
+  const { data, error } = await query;
+
+  if (error) {
+    list.replaceChildren(element("p", "empty", error.message));
+    return;
+  }
+
+  list.replaceChildren();
+
+  const select = $("chapterNovel");
+  if (select) {
+    select.replaceChildren(new Option("Choose a novel", ""));
+  }
+
+  if (!data?.length) {
+    list.append(element("p", "empty", "No stories here yet. Something beautiful is coming. ♡"));
+    return;
+  }
+
+  data.forEach(novel => {
+    if (select && isAdmin()) {
+      select.add(new Option(novel.title, novel.id));
+    }
+
+    const item = element("div", "item");
+    item.append(element("h3", "", novel.title));
+
+    if (novel.description) {
+      item.append(element("p", "subtitle", novel.description));
+    }
+
+    const open = element("button", "", "Open this story ♡");
+    open.addEventListener("click", () => openNovel(novel));
+    item.append(open);
+
+    if (isAdmin()) {
+      const remove = element("button", "danger", "Delete");
+      remove.addEventListener("click", () => deleteNovel(novel.id));
+      item.append(remove);
+    }
+
+    list.append(item);
+  });
+}
+
+async function openNovel(novel) {
+  currentNovel = novel;
+  chapterIndex = 0;
+
+  $("reader").classList.remove("hidden");
+  $("readerTitle").textContent = novel.title;
+  $("chapterBody").textContent = "Loading...";
+
+  let query = db.from("novel_chapters")
+    .select("*")
+    .eq("novel_id", novel.id)
+    .order("chapter_number");
+
+  if (!isAdmin()) query = query.eq("is_published", true);
+
+  const { data, error } = await query;
+
+  if (error) {
+    $("chapterBody").textContent = error.message;
+    return;
+  }
+
+  currentChapters = data || [];
+
+  if (!currentChapters.length) {
+    $("chapterBody").textContent = "The pages of this story are waiting to be written. ♡";
+    $("chapterTitle").textContent = "";
+    $("chapterProgress").textContent = "";
+    updateChapterButtons();
+    return;
+  }
+
+  renderChapter();
+  $("reader").scrollIntoView({ behavior: "smooth" });
+}
+
+function renderChapter() {
+  const chapter = currentChapters[chapterIndex];
+  if (!chapter) return;
+
+  $("chapterTitle").textContent = chapter.title;
+  $("chapterBody").textContent = chapter.body;
+  $("chapterProgress").textContent =
+    "Chapter " + chapter.chapter_number +
+    " · " + (chapterIndex + 1) + " of " + currentChapters.length;
+
+  updateChapterButtons();
+}
+
+function updateChapterButtons() {
+  $("previousChapter").disabled = chapterIndex <= 0;
+  $("nextChapter").disabled =
+    chapterIndex >= currentChapters.length - 1;
+}
+
+$("previousChapter").addEventListener("click", () => {
+  if (chapterIndex > 0) {
+    chapterIndex--;
+    renderChapter();
+  }
+});
+
+$("nextChapter").addEventListener("click", () => {
+  if (chapterIndex < currentChapters.length - 1) {
+    chapterIndex++;
+    renderChapter();
+  }
+});
+
+$("closeReader").addEventListener("click", () => {
+  $("reader").classList.add("hidden");
+  currentNovel = null;
+});
+
+$("novelForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!isAdmin()) return;
+
+  status("Creating your novel...");
+
+  const { error } = await db.from("novels").insert({
+    title: $("novelTitle").value.trim(),
+    description: $("novelDescription").value.trim(),
+    is_published: $("novelPublished").checked
+  });
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  $("novelForm").reset();
+  $("novelPublished").checked = true;
+
+  await loadNovels();
+  status("Your novel has been created. ♡");
+});
+
+$("chapterForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!isAdmin()) return;
+
+  status("Saving your chapter...");
+
+  const { error } = await db.from("novel_chapters").insert({
+    novel_id: $("chapterNovel").value,
+    chapter_number: Number($("chapterNumber").value),
+    title: $("newChapterTitle").value.trim(),
+    body: $("newChapterBody").value,
+    is_published: $("chapterPublished").checked
+  });
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  $("chapterForm").reset();
+  $("chapterPublished").checked = true;
+
+  status("Chapter saved successfully. ♡");
+});
+
+async function deleteNovel(id) {
+  if (!isAdmin() || !confirm("Delete this novel and all its chapters?")) return;
+
+  const { error: chapterError } = await db
+    .from("novel_chapters")
+    .delete()
+    .eq("novel_id", id);
+
+  if (chapterError) {
+    status(chapterError.message);
+    return;
+  }
+
+  const { error } = await db.from("novels").delete().eq("id", id);
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  await loadNovels();
+  status("Novel deleted.");
+}
+
+async function getMediaUrl(path) {
+  if (!path) return null;
+
+  const { data, error } = await db.storage
+    .from("love-memories")
+    .createSignedUrl(path, 3600);
+
+  if (error) {
+    console.error(error);
+    return null;
+  }
+
+  return data.signedUrl;
+}
+
+async function renderMemoryItems(container, items) {
+  container.replaceChildren();
+
+  if (!items?.length) {
+    container.append(element("p", "empty", "Beautiful moments will appear here. ♡"));
+    return;
+  }
+
+  for (const memory of items) {
+    const item = element("div", "memory");
+    item.append(element("h3", "", memory.title));
+
+    if (memory.body) {
+      item.append(element("p", "content", memory.body));
+    }
+
+    if (memory.media_path) {
+      const url = await getMediaUrl(memory.media_path);
+
+      if (url) {
+        if (memory.kind === "video") {
+          const video = element("video");
+          video.src = url;
+          video.controls = true;
+          video.preload = "metadata";
+          item.append(video);
+        } else {
+          const img = element("img");
+          img.src = url;
+          img.alt = memory.title || "Our memory";
+          img.loading = "lazy";
+          item.append(img);
+        }
+      }
+    }
+
+    if (isAdmin()) {
+      const remove = element("button", "danger", "Delete");
+      remove.addEventListener("click", () => deleteMemory(memory.id));
+      item.append(remove);
+    }
+
+    container.append(item);
+  }
+}
+
+async function loadMemories() {
+  const container = $("memories");
+  container.textContent = "Loading memories...";
+
+  let query = db.from("memories")
+    .select("*")
+    .in("kind", ["photo", "video", "chapter"])
+    .order("created_at", { ascending: false });
+
+  if (!isAdmin()) query = query.eq("is_published", true);
+
+  const { data, error } = await query;
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  await renderMemoryItems(container, data);
+}
+
+async function loadSurprises() {
+  const container = $("surpriseList");
+  container.textContent = "Loading surprises...";
+
+  let query = db.from("memories")
+    .select("*")
+    .eq("kind", "surprise")
+    .order("created_at", { ascending: false });
+
+  if (!isAdmin()) query = query.eq("is_published", true);
+
+  const { data, error } = await query;
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  await renderMemoryItems(container, data);
+}
+
+async function loadLetters() {
+  const container = $("letterList");
+  container.textContent = "Loading letters...";
+
+  let query = db.from("memories")
+    .select("*")
+    .eq("kind", "letter")
+    .order("created_at", { ascending: false });
+
+  if (!isAdmin()) query = query.eq("is_published", true);
+
+  const { data, error } = await query;
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  await renderMemoryItems(container, data);
+}
+
+async function deleteMemory(id) {
+  if (!isAdmin() || !confirm("Delete this memory?")) return;
+
+  const { error } = await db.from("memories").delete().eq("id", id);
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  await Promise.all([loadMemories(), loadSurprises(), loadLetters()]);
+  status("Memory deleted.");
+}
+
+$("memoryForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!isAdmin()) return;
+
+  const file = $("memoryMedia").files[0];
+  let mediaPath = null;
+  const kind = $("memoryKind").value;
+
+  status("Saving your memory...");
+
+  if (file) {
+    const extension = file.name.split(".").pop();
+    const path = currentUser.id + "/" + crypto.randomUUID() + "." + extension;
+
+    const { error: uploadError } = await db.storage
+      .from("love-memories")
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (uploadError) {
+      status("Upload failed: " + uploadError.message);
+      return;
+    }
+
+    mediaPath = path;
+  }
+
+  const { error } = await db.from("memories").insert({
+    title: $("memoryTitle").value.trim(),
+    body: $("memoryBody").value,
+    kind,
+    media_path: mediaPath,
+    is_published: $("memoryPublished").checked
+  });
+
+  if (error) {
+    status("Could not save memory: " + error.message);
+    return;
+  }
+
+  $("memoryForm").reset();
+  $("memoryPublished").checked = true;
+
+  await Promise.all([loadMemories(), loadSurprises(), loadLetters()]);
+  status("Saved with love. ♡");
+});
+
+async function loadTasks() {
+  const container = $("taskList");
+  container.textContent = "Loading tasks...";
+
+  let query = db.from("tasks")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (!isAdmin()) query = query.eq("is_published", true);
+
+  const { data: tasks, error } = await query;
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!tasks?.length) {
+    container.append(element("p", "empty", "Your little list is waiting for its first task. ♡"));
+    return;
+  }
+
+  const { data: completions, error: completionError } = await db
+    .from("task_completions")
+    .select("*")
+    .eq("user_id", currentUser.id);
+
+  if (completionError) {
+    status(completionError.message);
+    return;
+  }
+
+  const completedIds = new Set(
+    (completions || [])
+      .filter(item => item.is_completed)
+      .map(item => item.task_id)
+  );
+
+  tasks.forEach(task => {
+    const done = completedIds.has(task.id);
+    const row = element("div", "task-row" + (done ? " done" : ""));
+    const label = element("label", "task-check");
+
+    const checkbox = element("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = done;
+    checkbox.addEventListener("change", () => toggleTask(task.id, checkbox.checked));
+
+    const details = element("div");
+    details.append(element("strong", "", task.title));
+
+    if (task.description) {
+      details.append(element("p", "", task.description));
+    }
+
+    if (task.due_date) {
+      details.append(element("p", "small", "Due: " + task.due_date));
+    }
+
+    label.append(checkbox, details);
+    row.append(label);
+
+    if (isAdmin()) {
+      const remove = element("button", "danger", "Delete task");
+      remove.addEventListener("click", () => deleteTask(task.id));
+      row.append(remove);
+    }
+
+    container.append(row);
+  });
+}
+
+async function toggleTask(taskId, checked) {
+  const { error } = await db.from("task_completions").upsert({
+    task_id: taskId,
+    user_id: currentUser.id,
+    is_completed: checked,
+    completed_at: checked ? new Date().toISOString() : null
+  }, {
+    onConflict: "task_id,user_id"
+  });
+
+  if (error) {
+    status("Could not update task: " + error.message);
+    await loadTasks();
+    return;
+  }
+
+  status(checked ? "Task completed! ♡" : "Task marked as not completed.");
+  await loadTasks();
+}
+
+$("taskForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!isAdmin()) return;
+
+  status("Adding your task...");
+
+  const { error } = await db.from("tasks").insert({
+    title: $("taskTitle").value.trim(),
+    description: $("taskDescription").value.trim(),
+    due_date: $("taskDue").value || null,
+    is_published: $("taskPublished").checked
+  });
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  $("taskForm").reset();
+  $("taskPublished").checked = true;
+
+  await loadTasks();
+  status("Your task has been added. ♡");
+});
+
+async function deleteTask(id) {
+  if (!isAdmin() || !confirm("Delete this task?")) return;
+
+  const { error: completionError } = await db
+    .from("task_completions")
+    .delete()
+    .eq("task_id", id);
+
+  if (completionError) {
+    status(completionError.message);
+    return;
+  }
+
+  const { error } = await db.from("tasks").delete().eq("id", id);
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  await loadTasks();
+  status("Task deleted.");
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Opening your world...";
+
+  status("Checking your login details...");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  button.disabled = false;
+  button.textContent = "Enter our little world ♡";
+
+  if (error) {
+    status("Login failed: " + error.message);
+    return;
+  }
+
+  await startApp(data.session);
+});
+
+$("logout").addEventListener("click", async () => {
+  status("Logging out...");
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
+
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+
+  showSection("home");
+  status("You have logged out.");
+});
+
+async function initialize() {
+  if (!window.supabase) {
+    status("Supabase could not load. Please check your internet connection.");
+    return;
+  }
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  if (data.session) {
+    await startApp(data.session);
+  }
+}
+
+initialize();
+</script>
+</body>
+</html>
